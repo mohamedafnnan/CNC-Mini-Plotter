@@ -1,0 +1,51 @@
+\section{Firmware}\label{sec:firmware}
+
+The original design runs GRBL \cite{grbl} on an Arduino Nano. I had no Arduino,
+so I rewrote the firmware for the ESP32 (\code{plotter\_firmware.ino}, listed in
+\autoref{app:firmware}). It answers \gc{ok} to every line and \gc{error:15} for
+moves outside the drawing area, prints the banner \gc{Grbl 1.1h ['\$' for help]}
+at start and answers \gc{?} with a status report. That is enough for UGS to
+treat it as a GRBL controller. It copies GRBL's serial replies and a subset of
+its G-code, but contains none of GRBL's source.
+
+\subsection{Motion}
+\begin{itemize}
+  \item Lines are drawn with Bresenham stepping at a constant feed, with no
+        acceleration.
+  \item X and Y use full-step mode (4-phase sequence), which is twice as fast
+        per step as half-stepping. Calibration is \spmm{45.5} for X and
+        \spmm{43.35} for Y.
+  \item The pen axis (Z) uses the 8-phase half-step sequence and moves by
+        rotation: pen up is 0 steps, pen down is 110 steps. It isn't a linear
+        axis, so it has no mm conversion.
+  \item Motor coils are released after each move. The pen waits \ms{150} after
+        each rotation to settle.
+  \item Limits: step gap between \us{1000} and \us{20000}, default feed
+        \mmpm{400}, drawing area 0--\mm{100} in X and Y.
+\end{itemize}
+
+The firmware doesn't know where the pen physically is. It counts steps from
+power-on, so the pen has to be at the lower-left corner when I send
+\gc{G92 X0 Y0}.
+
+\subsection{Commands}
+\begin{table}[H]
+\centering
+\caption{Commands the firmware understands.}
+\label{tab:gcode}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}lX@{}}
+\toprule
+Command & Action \\
+\midrule
+G0, G1 X Y F & Linear move; F is feed in mm/min \\
+G21, G90, G91 & Millimetres, absolute, relative \\
+G92 X Y & Set current position (used to define the origin) \\
+G28 & Pen up, then go to X0 Y0 \\
+M5 & Pen down (write) \\
+M3 & Pen up \\
+M2, M30 & Pen up, release motors \\
+G0/G1 with Z & Z $<$ 0 pen down, Z $\ge$ 0 pen up (for JSCut output) \\
+\bottomrule
+\end{tabularx}
+\end{table}

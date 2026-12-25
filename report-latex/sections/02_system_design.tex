@@ -1,0 +1,105 @@
+\section{System design}\label{sec:design}
+
+The computer sends G-code to the ESP32 over USB serial at \qty{115200}{baud}.
+The firmware turns each move into step pulses for three ULN2003 boards, one for
+each 28BYJ-48 \qty{5}{V} geared stepper (\autoref{fig:block}).
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=9mm and 11mm,
+  box/.style={draw,align=center,minimum height=9mm,font=\footnotesize,inner sep=3pt},
+  pwr/.style={draw,dashed,align=center,minimum height=8mm,font=\footnotesize,inner sep=3pt},
+  >=Stealth,
+  lab/.style={font=\scriptsize,align=center}]
+\node[box] (pc) {Computer\\UGS 2.1.26};
+\node[box,right=16mm of pc] (esp) {ESP32 DevKit\\my firmware};
+\node[box,right=16mm of esp,yshift=13mm] (ux) {ULN2003 \#1};
+\node[box,right=16mm of esp] (uy) {ULN2003 \#2};
+\node[box,right=16mm of esp,yshift=-13mm] (uz) {ULN2003 \#3};
+\node[box,right=9mm of ux] (mx) {28BYJ-48\\X (left/right)};
+\node[box,right=9mm of uy] (my) {28BYJ-48\\Y (up/down page)};
+\node[box,right=9mm of uz] (mz) {28BYJ-48\\Z (pen rotation)};
+\node[pwr,above=9mm of esp] (pb) {\qty{5}{V} \qty{2}{A}\\power bank};
+\node[pwr,below=14mm of esp] (rail) {Breadboard\\\qty{5}{V}/GND rail};
+\draw[->] (pc) -- node[lab,above]{USB serial\\G-code} (esp);
+\draw[->] (esp.east) -- ++(6mm,0) |- (ux.west);
+\draw[->] (esp.east) -- ++(6mm,0) |- (uy.west);
+\draw[->] (esp.east) -- ++(6mm,0) |- (uz.west);
+\draw[->] (ux) -- (mx);
+\draw[->] (uy) -- (my);
+\draw[->] (uz) -- (mz);
+\draw[->,dashed] (pb) -- node[lab,left]{micro-USB} (esp);
+\draw[->,dashed] (esp) -- node[lab,left]{5V, GND\\pins} (rail);
+\draw[->,dashed] (rail.east) -| node[lab,above,pos=0.2]{power} (uz.south);
+\end{tikzpicture}}
+\caption{Block diagram. Each ULN2003 board gets four signal wires from the ESP32
+and its power from the breadboard rail (dashed).}\label{fig:block}
+\end{figure}
+
+\subsection{Hardware}
+\begin{itemize}
+  \item ESP32 DevKit, 30-pin, NodeMCU-32S style.
+  \item Three 28BYJ-48 motors, 4096 half-steps per output revolution.
+  \item Three ULN2003 driver boards. The Nano PCB socket from the original
+        design doesn't fit an ESP32, so these replace it.
+  \item A \qty{5}{V} \qty{2}{A} USB power bank into the ESP32's micro-USB port.
+        The 5\,V and GND pins feed a breadboard rail that powers all three
+        driver boards. The rail read \qty{4.9}{V} under load.
+  \item The 3D-printed frame from Thingiverse 4607077 \cite{thingiverse}
+        (\autoref{fig:assembled}).
+\end{itemize}
+A second X motor on the rail is not wired yet (\autoref{sec:future}).
+
+\autoref{tab:pinmap} has the pin assignments. I avoided GPIO 6--11 (flash),
+34--39 (input only) and 0, 2, 5, 12, 15 (boot pins). Header sides and power
+wiring are in \autoref{app:wiring}.
+
+\begin{table}[H]
+\centering
+\caption{Pin map (GPIO numbers; the board silkscreen shows D13, D14, \dots).}
+\label{tab:pinmap}
+\small
+\begin{tabular}{llllll}
+\toprule
+Axis & IN1 & IN2 & IN3 & IN4 & Role \\
+\midrule
+X & GPIO 13 & GPIO 14 & GPIO 27 & GPIO 26 & Pen left/right \\
+Y & GPIO 25 & GPIO 33 & GPIO 32 & GPIO 4  & Pen up/down the page \\
+Z & GPIO 18 & GPIO 19 & GPIO 21 & GPIO 23 & Pen rotation (up/down) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig1_assembled.jpg}
+\caption{The assembled plotter: yellow printed frame with X and Y rack rails,
+28BYJ-48 motors, ULN2003 driver boards and the breadboard wiring.}
+\label{fig:assembled}
+\end{figure}
+
+\subsection{Software}
+I tried JSCut \cite{jscut} first for turning SVG text into G-code. It writes Z
+moves, which the firmware now accepts, but picking objects was awkward, so I
+switched to a Python converter (\autoref{sec:pipeline}). UGS 2.1.26 \cite{ugs}
+sends the files, with firmware set to GRBL, port COM12 and 115200 baud
+(\autoref{fig:software}). Handwriting is traced in Inkscape \cite{inkscape} and
+typed text uses the Hershey \emph{scripts} font \cite{hershey}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_jscut.jpg}
+  \caption{JSCut with a text SVG loaded.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig5_ugs.jpg}
+  \caption{UGS 2.1.26 before connecting: GRBL, COM12, 115200 baud.}
+\end{subfigure}
+\caption{JSCut and UGS settings.}
+\label{fig:software}
+\end{figure}

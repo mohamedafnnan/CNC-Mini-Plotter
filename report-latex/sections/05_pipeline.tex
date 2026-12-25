@@ -1,0 +1,87 @@
+\section{Text to G-code}\label{sec:pipeline}
+
+I get G-code in two ways (\autoref{fig:pipeline}). Handwriting is traced in
+Inkscape \cite{inkscape} (centreline trace, saved as plain SVG) and converted by
+\code{svg\_to\_gcode.py}. It plots, but the result isn't clean enough to use yet.
+Typed text goes straight through \code{sonnet\_wordlift.py}, which uses the
+Hershey \emph{scripts} single-stroke cursive font \cite{hershey}. The two
+scripts aren't reproduced in this report.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  box/.style={draw,align=center,minimum height=10mm,minimum width=30mm,
+    font=\footnotesize,inner sep=3pt},
+  wip/.style={draw,dashed,align=center,minimum height=10mm,minimum width=30mm,
+    font=\footnotesize,inner sep=3pt},
+  >=Stealth]
+\node[box] (txt) {Typed text};
+\node[box,right=of txt] (hersh) {Hershey \emph{scripts}\\font};
+\node[box,right=of hersh] (gen1) {\texttt{sonnet\_wordlift.py}\\one pen lift per word};
+\node[box,below=of txt] (hand) {Handwriting};
+\node[wip,right=of hand] (ink) {Inkscape\\centreline trace (SVG)};
+\node[wip,right=of ink] (gen2) {\texttt{svg\_to\_gcode.py}\\not clean yet};
+\node[box,right=14mm of $(gen1)!0.5!(gen2)$] (gcode) {G-code file};
+\node[box,below=of gcode] (ugs) {UGS $\rightarrow$ ESP32};
+\draw[->] (txt) -- (hersh);
+\draw[->] (hersh) -- (gen1);
+\draw[->] (hand) -- (ink);
+\draw[->] (ink) -- (gen2);
+\draw[->] (gen1.east) -| ([xshift=-6mm]gcode.north west) -- (gcode.north west);
+\draw[->] (gen2.east) -| ([xshift=-6mm]gcode.south west) -- (gcode.south west);
+\draw[->] (gcode) -- (ugs);
+\end{tikzpicture}}
+\caption{The two routes from text to G-code. Dashed boxes are the handwriting
+route.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Pen lifting}
+My first cursive files lifted the pen after every stroke: 310 lifts for page~1
+of Sonnet~18. A pen rotation takes about \qty{0.43}{s} (110 steps at \ms{2.5}
+plus the \ms{150} settle) and a lift is two of them, so that is about
+\qty{264}{s}, or 4.4 minutes of pen movement before any drawing, and it leaves
+gaps inside letters. The new generator joins all the strokes of a word into one
+pen-down path and lifts only between words.
+\begin{itemize}
+  \item Letters are joined by short straight connector lines.
+  \item Dots on \emph{i} and short crossbars are drawn as out-and-back detours
+        from the nearest point of the letter, so no lift is needed.
+  \item Apostrophes are attached the same way to the preceding letter.
+  \item Paths are simplified to a \mm{0.02} tolerance, which is below one motor
+        step (about \mm{0.022}).
+\end{itemize}
+
+\subsection{Page layout}
+The page is \mm{80}\,$\times$\,\mm{80}, with a \mm{4.1} capital height, 9 lines
+per page and a \mm{72} text width. X is mirrored ($x = 80 - x$), as in the
+earlier files. Sonnet~18 comes out as 3 pages (\autoref{tab:sonnet}). The times
+are estimates from path length and pen-rotation time, not measurements. I
+checked the output against the firmware limits (all points inside
+0--\mm{100}) and previewed it on screen, but it hasn't been plotted on the
+machine yet.
+
+\begin{table}[H]
+\centering
+\caption{Sonnet 18 output and estimated plotting time at \mmpm{400}.}
+\label{tab:sonnet}
+\small
+\begin{tabular}{crrrr}
+\toprule
+Page & Words (= pen lifts) & Drawn length (mm) & Length/feed + lifts (min)$^{a}$
+  & Estimate (min) \\
+\midrule
+1 & 44 & 1958 & 5.5 & 7.5 \\
+2 & 35 & 1827 & 5.1 & 6.8 \\
+3 & 35 & 1400 & 4.0 & 5.6 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{0.92\linewidth}{\footnotesize $^{a}$Drawn length at \mmpm{400} plus two
+rotations of \qty{0.425}{s} per lift. The roughly \qty{2}{min} per page that is
+left in the estimate is probably pen-up travel between words, which isn't
+counted in the drawn length. I haven't checked that yet.}
+\end{table}

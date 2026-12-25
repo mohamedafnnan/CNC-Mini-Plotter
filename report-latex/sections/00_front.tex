@@ -1,0 +1,24 @@
+\begin{center}
+{\LARGE\bfseries ESP32 Pen Plotter\par}
+\vspace{4pt}
+{\large Project report\par}
+\vspace{6pt}
+Mohamed Afnnan Veettilayil \qquad 3 November 2026
+\end{center}
+\vspace{0.4em}
+
+\section*{Abstract}
+This is a small pen plotter I built from a 3D-printed frame, an ESP32 and three
+28BYJ-48 stepper motors. It draws G-code sent over USB. I wrote the firmware
+myself, in the style of GRBL, so the pen moves in straight lines over a
+\mm{100}\,$\times$\,\mm{100} bed (an \mm{80}\,$\times$\,\mm{80} page) and the
+third motor turns the pen up and down. After calibration a \mm{20} test square
+came out \mm{20} on each side. A Python script turns single-stroke cursive text
+into G-code, and its latest version lifts the pen only between words. The new
+speed settings and the word-lift output haven't been tried on paper yet.
+
+\begingroup
+\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{Contents}
+\tableofcontents
+\endgroup

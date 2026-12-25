@@ -1,0 +1,35 @@
+\section{Next: an A3 plotter}\label{sec:future}
+
+Next I want to build an A3 plotter with three NEMA~17 steppers in place of the
+28BYJ-48s. That means:
+\begin{itemize}
+  \item three NEMA~17 motors (X, Y and pen axis), with stepper drivers that suit
+        them, since the ULN2003 boards only work with the 28BYJ-48;
+  \item a bigger frame and rails for an A3 sheet (\mm{297}\,$\times$\,\mm{420}),
+        instead of the \mm{100}\,$\times$\,\mm{100} bed;
+  \item changes to the ESP32 firmware, which is the starting point: steps per
+        mm, the area limits and the pen-axis motion all have to be redone, and
+        the full-step 28BYJ-48 timing no longer applies;
+  \item the measured-line calibration again for each axis.
+\end{itemize}
+
+The 28BYJ-48 is small, low-torque and geared, and the prototype showed it. I
+keep the feed around \mmpm{400} and have to raise the step gap if the motors
+skip. A3 has three to four times the travel per axis (\mm{297} and \mm{420}
+against \mm{100}), so slow moves would make plots very long, and a longer rail
+and heavier carriage add friction that a NEMA~17 has the torque to handle. The
+28BYJ-48 also has an internal gearbox with play, and my line tests came out
+acceptably wobbly. A NEMA~17 drives the axis directly, typically at 200 full
+steps per revolution, and a driver board can microstep it for smoother lines.
+It is also the standard motor in 3D printers and plotters, so drivers and parts
+are easy to find.
+
+Before scaling up I need to:
+\begin{enumerate}
+  \item record the \mm{50} speed check at \mmpm{400} and confirm the X direction
+        (mirror) on paper;
+  \item plot the three Sonnet~18 pages and time them;
+  \item decide how to wire the second X motor on the rail;
+  \item clean up the handwriting trace until it is good enough for a full page;
+  \item add end-stop switches so homing is repeatable.
+\end{enumerate}

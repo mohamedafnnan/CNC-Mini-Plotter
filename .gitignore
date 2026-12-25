@@ -1,0 +1,27 @@
+# OS generated
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Arduino / IDE
+*.hex
+*.elf
+*.bin
+build/
+.vscode/

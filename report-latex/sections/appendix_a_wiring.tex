@@ -1,0 +1,47 @@
+\section{Wiring and pin-out}\label{app:wiring}
+
+Each ULN2003 board takes four signal wires (IN1--IN4) from the ESP32. The GPIO
+numbers are in \autoref{tab:pinmap}. \autoref{tab:headers} shows which side of
+the DevKit header each board's wires leave from.
+
+\begin{table}[H]
+\centering
+\caption{Driver boards and ESP32 header sides.}
+\label{tab:headers}
+\small
+\begin{tabular}{clll}
+\toprule
+Driver board & Motor / axis & Pins & Header side on the DevKit \\
+\midrule
+1 & X (left/right) & IN1--IN4 & Right \\
+2 & Y (up/down the page) & IN1--IN4 & Right, except GPIO 4 (D4) on the left \\
+3 & Z (pen rotation) & IN1--IN4 & Left \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Power connections.}
+\label{tab:power}
+\small
+\begin{tabular}{ll}
+\toprule
+From & To \\
+\midrule
+\qty{5}{V} power bank & ESP32 micro-USB \\
+ESP32 5V pin & Breadboard +5\,V rail \\
+ESP32 GND & Breadboard GND rail \\
+Each ULN2003 ``+'' & +5\,V rail \\
+Each ULN2003 ``$-$'' & GND rail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rail read \qty{4.9}{V} under load. A \qtyrange{100}{470}{\micro\farad}
+capacitor across the rails is optional and hasn't been needed so far. Don't run
+the power bank and the computer USB at the same time unless the computer cable
+is data-only. A second X motor on the rail is not wired yet.
+
+Pins to avoid on the ESP32: GPIO 6--11 (connected to flash), 34--39 (input
+only), and 0, 2, 5, 12, 15 (boot-strapping pins).

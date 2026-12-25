@@ -1,0 +1,31 @@
+\section{Problems and fixes}\label{sec:problems}
+
+\begin{table}[H]
+\centering
+\caption{What went wrong and how I fixed it.}
+\label{tab:problems}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}X@{}}
+\toprule
+Problem & Fix \\
+\midrule
+Y and Z axes not working after first wiring & Wiring fault found and
+  corrected; final pin map tested \\
+Early pin choices (16/17/21) were wrong & Replaced by the pin map in
+  \autoref{tab:pinmap} \\
+Pen-down value of 200 steps was wrong & Measured 110 steps; Z treated as
+  rotation, not mm \\
+Distances up to 45\% short & Per-axis calibration against measured lines \\
+Slow plotting in half-step mode & Full-step mode for X and Y, step gap
+  \us{1000} \\
+Cursive text plotted mirrored left to right & X mirrored in the G-code
+  ($x = 80 - x$) \\
+Wrong content drawn once (\mm{19} name text) & File removed from use; generator
+  now builds text directly \\
+Too many pen lifts inside words & Word-by-word lifting generator \\
+Pen convention differed between files (M5 down in the firmware, M3 down in one
+  older G-code file) & Generator follows the firmware (M5 down) and has a
+  \code{--swap-pen} option \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,14 @@
+\section{Limitations}\label{sec:limitations}
+
+\begin{itemize}
+  \item It's open loop. The steppers give no feedback, so a skipped step, or the
+        carriage hitting the end of the frame, shifts the origin until the next
+        \gc{G92 X0 Y0}.
+  \item The feed is constant with no acceleration, and the coils are released
+        after every move.
+  \item There's no pause or cancel. To stop, I use UGS Stop plus \gc{M3}, or cut
+        power.
+  \item The pen holder alignment wasn't perfect in earlier tests.
+  \item The joined detours and apostrophes look slightly different from a
+        hand-written letter.
+\end{itemize}

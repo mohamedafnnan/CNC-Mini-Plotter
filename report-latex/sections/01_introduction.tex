@@ -1,0 +1,20 @@
+\section{Introduction}\label{sec:intro}
+
+I wanted a cheap plotter that writes in a handwriting style. The frame is the
+MertArduino mini CNC plotter design \cite{thingiverse,hackster}, but that design
+runs GRBL \cite{grbl} on an Arduino Nano, and I didn't have a Nano, so I wrote my
+own firmware for the ESP32. Longer term I'd like it to plot my own handwritten
+notes.
+
+What I wanted from it:
+\begin{enumerate}
+  \item Drive three stepper axes (X, Y and pen rotation) from an ESP32 through
+        ULN2003 driver boards.
+  \item Accept standard G-code from Universal G-code Sender (UGS) \cite{ugs}, so
+        existing tools work.
+  \item Calibrate the axes so drawn sizes match commanded sizes.
+  \item Generate G-code for cursive text and for traced handwriting.
+\end{enumerate}
+The first three are done. The fourth is only half done: the cursive generator is
+written but its latest output hasn't been plotted, and the handwriting trace
+plots without being clean enough yet.

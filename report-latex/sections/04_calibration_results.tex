@@ -1,0 +1,55 @@
+\section{Calibration and test results}\label{sec:results}
+
+The 28BYJ-48 has no feedback, so I calibrated distances by commanding a move and
+measuring it on paper. Each axis was corrected with
+\begin{equation}
+  k_\text{new} = k_\text{old}\,\frac{d_\text{commanded}}{d_\text{measured}},
+\end{equation}
+where $k$ is steps per mm. The Y axis, for example, drew about \mm{52.5} for a
+\mm{50} command at \spmm{91}, so $k_\text{new} = 4550/52.5 = 86.7$\,steps/mm.
+A repeat \mm{50} command then gave \mm{50}.
+
+Those numbers are from half-step mode (91.0 and 86.7\,steps/mm). The final
+firmware uses full-step mode, which halves the steps for the same distance, so
+it uses 45.5 and 43.35\,steps/mm. Full-step mode allows a faster feed, so I
+lowered the minimum step gap from \us{2500} to \us{1000}. I still need to record
+a \mm{50} speed check at \mmpm{400} with the full-step values. If the motors
+skip, the step gap goes back up. \autoref{tab:tests} lists the tests.
+
+\begin{table}[H]
+\centering
+\caption{Test results.}
+\label{tab:tests}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}%
+  >{\raggedright\arraybackslash}p{4.0cm}%
+  >{\raggedright\arraybackslash}p{3.1cm}X@{}}
+\toprule
+Test & Commanded & Measured & Result / note \\
+\midrule
+Blink, serial and pin tests & -- & -- & Passed \\
+Each axis moves & -- & -- & Passed (Y and Z fixed after a wiring fault) \\
+X calibration & \mm{100} (early test); \mm{50} (after correction) &
+  \mm{55}; \mm{50} & Corrected \\
+Y calibration & \mm{50} at \spmm{91}; \mm{50} at \spmm{86.7} &
+  about \mm{52.5}; \mm{50} & Corrected to 86.7\,steps/mm \\
+\mm{20} square & \mm{20} per side & \mm{20} per side & Passed \\
+Pen up/down & M5 down, M3 up & down\,=\,110 steps & 200 was wrong \\
+Line quality & -- & -- & Acceptably wobbly \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=9.5cm]{figures/fig2_cursive_test.jpg}
+\caption{The pen writing a cursive test word.}
+\label{fig:cursive}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig3_test_run.jpg}
+\caption{A test run, with an oval drawing and faint text lines on the page.}
+\label{fig:testrun}
+\end{figure}
